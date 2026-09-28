@@ -27,3 +27,14 @@ En el meu cas la verció de la ISO és la "
 > * **Finalitzar:** Un cop acabi el procés de fons, prem `Reboot Now` i clica **Enter** quan demani retirar el mitjà d'instal·lació.<br>
 
 
+## Pasos per la instal·lació del Docker
+Per fer la instal·lació del docker al ubuntu server s'ha de fer servir les seguents comandes:
+> * **Actualitzar els paquets:** Utilitzan `sudo apt update` i `sudo apt upgrade -y`. <br>
+> * **Instal·lar Docker:** Amb la comanda `sudo apt install docker.io -y`.<br>
+> * **Estats el servei:** <br>
+>       - **Per saber el estat:** `sudo systemctl enable docker`.<br>
+>       - **Per iniciar el estat:** `sudo systemctl start docker`.<br>
+>       - **Per parar el estat:** `sudo systemctl stop docker`.
+
+
+
