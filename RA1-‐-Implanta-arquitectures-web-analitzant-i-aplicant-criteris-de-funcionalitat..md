@@ -32,9 +32,9 @@ Per fer la instal·lació del docker al ubuntu server s'ha de fer servir les seg
 > * **Actualitzar els paquets:** Utilitzan `sudo apt update` i `sudo apt upgrade -y`. <br>
 > * **Instal·lar Docker:** Amb la comanda `sudo apt install docker.io -y`.<br>
 > * **Estats el servei:** <br>
->       - **Per saber el estat:** `sudo systemctl enable docker`.<br>
->       - **Per iniciar el estat:** `sudo systemctl start docker`.<br>
->       - **Per parar el estat:** `sudo systemctl stop docker`.
+>       - **Per saber el estat:** `sudo systemctl status docker`.<br>
+>       - **Per iniciar el estat:** `sudo systemctl enable docker`.<br>
+>       - **Per parar el estat:** `sudo systemctl stop docker.socket`.
 
 
 
