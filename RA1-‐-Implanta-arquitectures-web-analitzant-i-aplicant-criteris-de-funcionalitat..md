@@ -1,14 +1,15 @@
 Jinying Chen, DAW2 Ins Caparrella.
-
 Apartats:
-> * Instal·lació de l'entorn pel servidor Web
+> * Instal·lació de l'entorn del servidor web
 > * Instal·lació del servidor web Nginx
 
-# Instal·lar de l'entorn pel servidor Web
-##  Pasos a seguir per la instal·lació de l'entorn pel servidor Web.
-En aquest apartat farem la instal·lació d'un Ubuntu Server a una maquina vistual (VMware). <br>
-En el meu cas la verció de la ISO és la "
-[Ubuntu Live Server 24.04](https://releases.ubuntu.com/noble/)", i amb la verció VMware Workstation Pro 26H1 de maquina virtual.
+# Instal·lació de l'entorn del servidor web
+
+## Passos a seguir per a la instal·lació de l'entorn del servidor web
+
+En aquest apartat farem la instal·lació d'un Ubuntu Server en una màquina virtual (VMware).
+
+En el meu cas, la versió de la ISO és [Ubuntu Server 24.04](https://releases.ubuntu.com/noble/) i la versió de VMware Workstation Pro és la 26H1.
 
 ### Requisits del sistema
 
@@ -17,36 +18,119 @@ En el meu cas la verció de la ISO és la "
 > * Processador: CPU de 64 bits (arquitectura AMD64 / x86_64).
 > * Memòria USB: 4 GB o més per crear el medi d'instal·lació.
 
-###  Pasos a destacar per fer la instal·lació
+### Passos a destacar per fer la instal·lació
 
-> * **Boot:** Selecciona `Try or Install Ubuntu Server`.<br>
-> * **Actualització:** Si es demana, tria `Update to the new installer`.<br>
-> * **Emmagatzematge:** Selecciona `Use an entire disk`. <br>
-> * **Perfil d'usuari:** Crea el teu usuari administrador i contrasenya.<br>
-> * **Accés Remot:** A la pantalla de configuració de SSH, marca la casella `[X] Install OpenSSH server`.<br>
-> * **Finalitzar:** Un cop acabi el procés de fons, prem `Reboot Now` i clica **Enter** quan demani retirar el mitjà d'instal·lació.<br>
+> * **Boot:** Selecciona `Try or Install Ubuntu Server`.
+> * **Actualització:** Si es demana, tria `Update to the new installer`.
+> * **Emmagatzematge:** Selecciona `Use an entire disk`.
+> * **Perfil d'usuari:** Crea el teu usuari administrador i la contrasenya.
+> * **Accés remot:** A la pantalla de configuració d'SSH, marca la casella `[X] Install OpenSSH Server`.
+> * **Finalitzar:** Un cop acabi el procés de fons, prem `Reboot Now` i clica **Enter** quan demani retirar el mitjà d'instal·lació.
 
+## Passos per a la instal·lació de Docker
 
-## Pasos per la instal·lació del Docker
-Per fer la instal·lació del docker al ubuntu server s'ha de fer servir les seguents comandes:
-> * **Borrar els paquets conflictius:** Utilitzan `sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)`
+Per fer la instal·lació de Docker a Ubuntu Server s'han d'utilitzar les següents comandes:
 
-> * **Comandes per fer la instal·lació de Docker:** <br>
+> * **Eliminar els paquets conflictius:**
 
->       sudo apt update
->       sudo apt install ca-certificates curl
->       sudo install -m 0755 -d /etc/apt/keyrings
->       sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
->       sudo chmod a+r /etc/apt/keyrings/docker.asc
-       Afegeix el repositori a les fonts de l'Apt:
-<img width="660" height="204" alt="image" src="https://github.com/user-attachments/assets/4ed64669-073b-4ae9-a568-cc24e0abfe57" />
+```bash
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+```
 
+> * **Comandes per fer la instal·lació de Docker:**
 
->       sudo apt update
-> * **Estats el servei:** <br>
->       - **Per saber el estat:** `sudo systemctl status docker`.<br>
->       - **Per iniciar el estat:** `sudo systemctl enable docker`.<br>
->       - **Per parar el estat:** `sudo systemctl stop docker.socket`.
+```bash
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
 
+> * **Afegeix el repositori a les fonts d'APT:**
 
+```bash
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+```
+
+```bash
+sudo apt update
+```
+
+> * **Instal·lar l'última versió:**
+
+```bash
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+> **Estats del servei:**
+
+>   * **Per saber l'estat:**
+```bash
+ sudo systemctl status docker
+```
+>   * **Per iniciar el servei:** 
+```bash
+ sudo systemctl enable docker
+```
+>   * **Per aturar el servei:** 
+```bash
+ sudo systemctl stop docker.socket
+```
+
+## Passos per a la instal·lació de Nginx
+
+Passos a seguir per a la instal·lació de Nginx en un Ubuntu Server:
+
+> * Crear el directori:
+
+```bash
+sudo mkdir -p /opt/nginx-server
+```
+
+> * A continuació, des del directori:
+
+```bash
+cd /opt/nginx-server
+```
+
+> * Després, crear el directori:
+
+```bash
+sudo mkdir -p html
+```
+
+> * Crear l'arxiu:
+
+```bash
+sudo nano docker-compose.yml
+```
+
+> * Dins de l'arxiu introduir el següent:
+
+```yaml
+services:
+  web:
+    image: nginx:latest
+    container_name: nginx-web
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: always
+    volumes:
+      - ./html:/usr/share/nginx/html
+```
+
+> * Finalment, executar:
+
+```bash
+docker compose up -d
+```
 
