@@ -29,8 +29,20 @@ En el meu cas la verció de la ISO és la "
 
 ## Pasos per la instal·lació del Docker
 Per fer la instal·lació del docker al ubuntu server s'ha de fer servir les seguents comandes:
-> * **Actualitzar els paquets:** Utilitzan `sudo apt update` i `sudo apt upgrade -y`. <br>
-> * **Instal·lar Docker:** Amb la comanda `sudo apt install docker.io -y`.<br>
+> * **Borrar els paquets conflictius:** Utilitzan `sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)`
+
+> * **Comandes per fer la instal·lació de Docker:** <br>
+
+>       sudo apt update
+>       sudo apt install ca-certificates curl
+>       sudo install -m 0755 -d /etc/apt/keyrings
+>       sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+>       sudo chmod a+r /etc/apt/keyrings/docker.asc
+       Afegeix el repositori a les fonts de l'Apt:
+<img width="660" height="204" alt="image" src="https://github.com/user-attachments/assets/4ed64669-073b-4ae9-a568-cc24e0abfe57" />
+
+
+>       sudo apt update
 > * **Estats el servei:** <br>
 >       - **Per saber el estat:** `sudo systemctl status docker`.<br>
 >       - **Per iniciar el estat:** `sudo systemctl enable docker`.<br>
