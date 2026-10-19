@@ -134,7 +134,7 @@ services:
 docker compose up -d
 ```
 
-## Passos per a la instal·lació de Nginx
+## Passos per a la instal·lació de Portainer
 
 A continucació els passos a seguir per a la instal·lació de Portainer:
 
