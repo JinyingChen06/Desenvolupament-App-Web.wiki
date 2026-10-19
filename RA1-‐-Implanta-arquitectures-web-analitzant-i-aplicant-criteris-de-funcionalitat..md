@@ -153,7 +153,7 @@ cd /opt/portainer
 > * Creem el arxiu docker-compose.yml i introduim lo seguent;
 
 ```bash
- services:
+services:
   portainer:
     image: portainer/portainer-ce:latest
     container_name: portainer
