@@ -134,3 +134,57 @@ services:
 docker compose up -d
 ```
 
+## Passos per a la instal·lació de Nginx
+
+A continucació els passos a seguir per a la instal·lació de Portainer:
+
+> * Crear el directorio:
+
+```bash
+sudo mkdir -p /opt/portainer
+```
+
+> * Entrem al directori:
+
+```bash
+cd /opt/portainer
+```
+
+> * Creem el arxiu docker-compose.yml i introduim lo seguent;
+
+```bash
+ services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: always
+    ports:
+      - "9443:9443"
+      - "8000:8000"
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+volumes:
+  portainer_data:
+    driver: local
+```
+
+> * Guardem i executem:
+
+```bash
+docker compose up -d
+```
+
+> * Per poder entrar seria hanar al navegador i introduir:
+
+```bash
+https://[IP_DEL_SERVIDOR]:9443
+```
+
+> * I per optenir el token has de executar:
+
+```bash
+sudo docker logs portainer | grep setup_token 
+```
