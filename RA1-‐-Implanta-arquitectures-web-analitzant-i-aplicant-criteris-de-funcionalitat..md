@@ -188,3 +188,49 @@ https://[IP_DEL_SERVIDOR]:9443
 ```bash
 sudo docker logs portainer | grep setup_token 
 ```
+
+> * [EXTRA]Per poder optenir la contrasenya una altra vegada:
+
+```bash
+sudo docker run --rm -v portainer_portainer_data:/data portainer/helper-reset-password
+```
+
+## Passos per a la instal·lació de MySQL + phpMyAdmin en Portainer
+> * Vamos al apartado de Stacks -> "+ Add stack" -> introducimos el nombre, en este caso es "mysql" i en el apartado de "Web editor" pegamos lo siguiente i le damos a "Deploy the stack":
+
+```bash
+services:
+  mysql:
+    image: mysql:latest
+    container_name: mysql-container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: contraseña_segura
+      MYSQL_DATABASE: my_database
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
+```
+> * A continuación vamos a hacer lo mismo para phpMyAdmin, en el apartado de nombre ponermos "phpmyadmin" en "Web editos" lo siguiente i le damos a "Deploy the stack":
+
+```bash
+services:
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+```
+
+> * Si todo a ido bien vamos con nuestra ip al phpMyAdmin, introducimos el nombre del usuario i la contrasenya i podremos accedes:
+```bash
+http://IP_DEL_SERVIDOR:8080
+```
