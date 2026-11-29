@@ -417,6 +417,10 @@ cd /opt/nginx-server
 
 **default.conf:**
 
+```bash
+sudo nano default.conf
+```
+
 ```nginx
 server {
     listen 80;
