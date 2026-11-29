@@ -267,3 +267,201 @@ volumes:
 ```text
 http://IP_DEL_SERVIDOR:8080
 ```
+
+## Passos per a la instal·lació de PHP-FPM
+
+En acabar, hauríem de tenir aquesta estructura:
+
+<img width="752" height="361" alt="image" src="https://github.com/user-attachments/assets/5da20fd1-8f22-4265-b574-fb6a6b11dafd" />
+
+> MySQL i phpMyAdmin no tenen carpeta a `/opt` perquè els hem creat com a **stack de Portainer**.
+
+### 1. Crear una xarxa compartida
+
+```bash
+sudo docker network create xarxa-web
+```
+
+### 2. Afegir MySQL i phpMyAdmin a la xarxa
+
+
+A Portainer, **Stacks** → `mysql` → **Editor**, afegeix la xarxa i clica **Update the stack**:
+
+```yaml
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: contrasenya_segura
+      MYSQL_DATABASE: my_database
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - xarxa-web
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - xarxa-web
+
+volumes:
+  mysql_data:
+
+networks:
+  xarxa-web:
+    external: true
+```
+
+### 2. Passar el codi al servidor
+
+Des de Windows (PowerShell):
+
+```powershell
+Expand-Archive "$env:USERPROFILE\Downloads\pg exemple1.zip" -DestinationPath "$env:USERPROFILE\Downloads"
+scp -r "$env:USERPROFILE\Downloads\pg exemple1" usuari@IP_DEL_SERVIDOR:~/pg-exemple1
+```
+
+### 3. Crear la base de dades
+
+Edita `~/pg-exemple1/init.sql` i canvia la contrasenya de `app_user`. Després, a phpMyAdmin (com a `root`) → pestanya **SQL**, enganxa el contingut de `init.sql` i executa'l.
+
+### 4. Contenidor PHP
+
+```bash
+sudo mkdir -p /opt/php/src
+sudo cp -r ~/pg-exemple1/backend/. /opt/php/src/
+sudo mv /opt/php/src/.env /opt/php/.env
+cd /opt/php
+```
+
+**Dockerfile:**
+
+```dockerfile
+FROM php:8.3-fpm
+RUN docker-php-ext-install pdo pdo_mysql mysqli
+```
+
+**.env** (la contrasenya ha de ser la mateixa que a `init.sql`):
+
+```text
+DB_HOST=mysql-container
+DB_NAME=app_db
+DB_USER=app_user
+DB_PASS=la_teva_contrasenya_app
+```
+
+```bash
+sudo chmod 600 .env
+```
+
+**docker-compose.yml:**
+
+```yaml
+services:
+  php:
+    build:
+      context: .
+    container_name: php-fpm
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./src:/var/www/backend
+    networks:
+      - xarxa-web
+
+networks:
+  xarxa-web:
+    external: true
+```
+
+```bash
+sudo docker compose up -d --build
+```
+
+### 5. Configurar Nginx
+
+```bash
+sudo cp -r ~/pg-exemple1/frontend/. /opt/nginx-server/html/
+cd /opt/nginx-server
+```
+
+**default.conf:**
+
+```nginx
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location /api/ {
+        alias /var/www/backend/;
+        try_files $uri =404;
+
+        location ~ \.php$ {
+            fastcgi_pass php-fpm:9000;
+            include fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $request_filename;
+        }
+    }
+}
+```
+
+**docker-compose.yml:**
+
+```yaml
+services:
+  web:
+    image: nginx:latest
+    container_name: nginx-web
+    ports:
+      - "80:80"
+    restart: always
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+      - ../php/src:/var/www/backend:ro
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - xarxa-web
+
+networks:
+  xarxa-web:
+    external: true
+```
+
+```bash
+sudo docker compose up -d --force-recreate
+```
+
+### 6. Crear el nostre usuari
+
+Genera el hash de la contrasenya:
+
+```bash
+sudo docker exec php-fpm php -r 'echo password_hash("LaMevaContrasenya", PASSWORD_DEFAULT), PHP_EOL;'
+```
+
+A phpMyAdmin (com a `root`) → **SQL**:
+
+```sql
+INSERT INTO app_db.usuarios (usuario, email, password_hash)
+VALUES ('jinying', 'jinying@example.com', 'ENGANXA_AQUI_EL_HASH');
+```
+
+Obre `http://IP_DEL_SERVIDOR`, inicia sessió i apareixerà el missatge de benvinguda.
+
