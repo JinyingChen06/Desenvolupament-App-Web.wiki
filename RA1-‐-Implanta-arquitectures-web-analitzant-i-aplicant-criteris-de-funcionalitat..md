@@ -334,7 +334,13 @@ scp -r "$env:USERPROFILE\Downloads\pg exemple1" usuari@IP_DEL_SERVIDOR:~/pg-exem
 
 ### 3. Crear la base de dades
 
-Edita `~/pg-exemple1/init.sql` i canvia la contrasenya de `app_user`. Després, a phpMyAdmin (com a `root`) → pestanya **SQL**, enganxa el contingut de `init.sql` i executa'l.
+Edita `~/pagina-exemple/init.sql` i canvia la contrasenya de `app_user` per `contrasenya_segura`:
+
+```sql
+CREATE USER IF NOT EXISTS 'app_user'@'%' IDENTIFIED BY 'contrasenya_segura';
+```
+
+Després, a phpMyAdmin (com a `root`) → pestanya **SQL**, enganxa el contingut de `init.sql` i executa'l.
 
 ### 4. Contenidor PHP
 
@@ -358,7 +364,7 @@ RUN docker-php-ext-install pdo pdo_mysql mysqli
 DB_HOST=mysql-container
 DB_NAME=app_db
 DB_USER=app_user
-DB_PASS=la_teva_contrasenya_app
+DB_PASS=contrasenya_segura
 ```
 
 ```bash
@@ -453,7 +459,7 @@ sudo docker compose up -d --force-recreate
 Genera el hash de la contrasenya:
 
 ```bash
-sudo docker exec php-fpm php -r 'echo password_hash("LaMevaContrasenya", PASSWORD_DEFAULT), PHP_EOL;'
+sudo docker exec php-fpm php -r 'echo password_hash("contrasenya_segura", PASSWORD_DEFAULT), PHP_EOL;'
 ```
 
 A phpMyAdmin (com a `root`) → **SQL**:
