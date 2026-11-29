@@ -154,6 +154,8 @@ sudo docker compose up -d
 ```text
 http://IP_DEL_SERVIDOR
 ```
+<img width="593" height="180" alt="image" src="https://github.com/user-attachments/assets/f55f1ac6-1254-4a38-91a9-def41dbdbc5c" />
+
 
 ## Passos per a la instal·lació de Portainer
 
