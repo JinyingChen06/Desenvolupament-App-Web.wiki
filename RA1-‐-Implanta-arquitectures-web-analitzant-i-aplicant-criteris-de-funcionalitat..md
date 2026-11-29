@@ -446,6 +446,10 @@ server {
 
 **docker-compose.yml:**
 
+```bash
+sudo nano docker-compose.yml
+```
+
 ```yaml
 services:
   web:
@@ -469,21 +473,23 @@ networks:
 ```bash
 sudo docker compose up -d --force-recreate
 ```
+Dona permisos de lectura als fitxers copiats (si no, la pàgina surt en blanc):
+
+```bash
+sudo chmod -R a+rX /opt/nginx-server/html /opt/php/src
+```
 
 ### 6. Crear el nostre usuari
 
-Genera el hash de la contrasenya:
+Al servidor, executa aquestes dues comandes a la mateixa terminal. La primera genera el hash de la contrasenya i la segona crea l'usuari a la taula `usuarios`:
 
 ```bash
-sudo docker exec php-fpm php -r 'echo password_hash("contrasenya_segura", PASSWORD_DEFAULT), PHP_EOL;'
+HASH=$(sudo docker exec php-fpm php -r 'echo password_hash("contrasenya_segura", PASSWORD_DEFAULT);')
 ```
 
-A phpMyAdmin (com a `root`) → **SQL**:
-
-```sql
-INSERT INTO app_db.usuarios (usuario, email, password_hash)
-VALUES ('jinying', 'jinying@example.com', 'ENGANXA_AQUI_EL_HASH');
+```bash
+sudo docker exec mysql-container mysql -uroot -pcontrasenya_segura -e "INSERT INTO app_db.usuarios (usuario, email, password_hash) VALUES ('jinying', 'jinying@example.com', '$HASH') AS nou ON DUPLICATE KEY UPDATE password_hash = nou.password_hash;"
 ```
 
-Obre `http://IP_DEL_SERVIDOR`, inicia sessió i apareixerà el missatge de benvinguda.
+Obre `http://IP_DEL_SERVIDOR`, inicia sessió amb `jinying` / `contrasenya_segura` i apareixerà el missatge de benvinguda.
 
