@@ -123,12 +123,6 @@ cd /opt/nginx-server
 sudo mkdir -p html
 ```
 
-> * Crear una pàgina d'inici (si la carpeta `html` és buida, Nginx mostrarà un error **403 Forbidden**):
-
-```bash
-echo "<h1>Hola des de Nginx!</h1>" | sudo tee html/index.html
-```
-
 > * Crear l'arxiu `docker-compose.yml`:
 
 ```bash
