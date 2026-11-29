@@ -346,19 +346,27 @@ Després, a phpMyAdmin (com a `root`) → pestanya **SQL**, enganxa el contingut
 
 ```bash
 sudo mkdir -p /opt/php/src
-sudo cp -r ~/pg-exemple1/backend/. /opt/php/src/
+sudo cp -r ~/pagina-exemple/backend/. /opt/php/src/
 sudo mv /opt/php/src/.env /opt/php/.env
 cd /opt/php
 ```
 
 **Dockerfile:**
 
+```bash
+sudo nano Dockerfile
+```
+
 ```dockerfile
 FROM php:8.3-fpm
 RUN docker-php-ext-install pdo pdo_mysql mysqli
 ```
 
-**.env** (la contrasenya ha de ser la mateixa que a `init.sql`):
+**.env** (substitueix tot el contingut; la contrasenya ha de ser la mateixa que a `init.sql`):
+
+```bash
+sudo nano .env
+```
 
 ```text
 DB_HOST=mysql-container
@@ -372,6 +380,10 @@ sudo chmod 600 .env
 ```
 
 **docker-compose.yml:**
+
+```bash
+sudo nano docker-compose.yml
+```
 
 ```yaml
 services:
